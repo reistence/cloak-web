@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Hold up a cloth and it disappears. A color key and a clean plate, in the browser."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Cloak</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <main id="intro">
+      <h1>Cloak</h1>
+      <p class="lede">Pick an object’s color. Anything that color turns invisible.</p>
+      <dl class="steps">
+        <dt>Set the camera down</dt>
+        <dd>it has to stay still</dd>
+        <dt>Step out, press Capture</dt>
+        <dd>it learns the empty room</dd>
+        <dt>Hold up an object, press Pick, tap it</dt>
+        <dd>its color becomes the cloak</dd>
+        <dt>Anything that color</dt>
+        <dd>is gone</dd>
+      </dl>
+      <button id="start" class="link">Turn on camera</button>
+      <p id="status" role="status"></p>
+      <p class="author">
+        made by
+        <a href="https://reistence.dev" class="link" target="_blank" rel="noopener">reistence</a>
+      </p>
+      <p class="privacy">Runs on your device. No video leaves this page.</p>
+    </main>
+
+    <div id="hud" hidden>
+      <span class="hud-mark">Cloak</span>
+
+      <span id="clock" class="hud-top"></span>
+
+      <nav id="toolbar" aria-label="Controls">
+        <button data-action="capture" data-key="B">Capture</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-action="pick" data-key="P" aria-pressed="false">Pick</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-action="erase" data-key="X" aria-label="Erase the picked color">Erase</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-action="view" data-key="M" aria-label="View">Clean</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button
+          data-action="match"
+          data-key="L"
+          aria-pressed="true"
+          aria-label="Match the room's light"
+        >
+          Match
+        </button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-action="fullscreen" data-key="F">Fullscreen</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-action="flip" data-key="V" aria-label="Switch camera">Flip</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-action="record" data-key="R">Rec</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button data-action="tune" data-key="C" aria-pressed="false">Tune</button>
+      </nav>
+
+      <section id="tune" hidden aria-label="Tune the key">
+        <div id="sliders"></div>
+        <button id="reset-key" class="link">Reset</button>
+      </section>
+
+      <span id="countdown" class="hud-center" aria-live="assertive"></span>
+
+      <span id="resolution" class="hud-side"></span>
+
+      <span class="hud-bottom-left"
+        ><span id="swatch" aria-hidden="true">■</span> <span id="key-readout"></span
+      ></span>
+      <span id="hint" class="hud-bottom" aria-live="polite"></span>
+      <span id="plate" class="hud-bottom-right"></span>
+
+      <section id="ready" hidden aria-label="Recording ready">
+        <span id="ready-text"></span>
+        <button id="save" class="link">Save</button>
+        <span class="sep" aria-hidden="true">/</span>
+        <button id="discard" class="link">Discard</button>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

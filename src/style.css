@@ -1,0 +1,459 @@
+/* Same HUD as Strings. HUD over the video, in the same language as reistence.dev: no panels and
+   no fills, only small uppercase monospace text pinned to the corners, a
+   soft shadow to stay readable over any frame. Bright = active, dim = idle.
+   Dashed hairlines as the only rules. */
+
+:root {
+  --white: #fff;
+  --dim: rgb(255 255 255 / 0.45);
+  --faint: rgb(255 255 255 / 0.28);
+  --maroon: #4d0a0a;
+  --accent: #ffc845;
+  --rec: #ff3b30;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: 'TWK Everett', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --shadow: 0 1px 6px rgb(0 0 0 / 0.9), 0 2px 24px rgb(0 0 0 / 0.7);
+  --edge: 24px;
+
+  /* safe areas (notch, home indicator) */
+  --top: max(var(--edge), env(safe-area-inset-top));
+  --right: max(var(--edge), env(safe-area-inset-right));
+  --bottom: max(var(--edge), env(safe-area-inset-bottom));
+  --left: max(var(--edge), env(safe-area-inset-left));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--white);
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: #000;
+  background: var(--accent);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#scene {
+  display: block;
+  /* the renderer sets the size in px; this stops a flash before it does */
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+}
+
+:fullscreen #scene {
+  cursor: none;
+}
+
+.picking #scene {
+  cursor: crosshair;
+}
+
+/* ---- text buttons: dim until hovered or on ---- */
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.link,
+#toolbar button {
+  color: var(--dim);
+  transition: color 0.3s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .link:hover,
+  #toolbar button:hover {
+    color: var(--white);
+  }
+}
+
+#toolbar button[aria-pressed='true'] {
+  color: var(--white);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.sep {
+  color: var(--faint);
+}
+
+/* ---- intro ---- */
+
+#intro {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px;
+  padding: var(--top) var(--right) var(--bottom) max(var(--left), 12vw);
+  overflow-y: auto;
+}
+
+#intro h1 {
+  margin: 0;
+  font: 300 clamp(48px, 8vw, 96px) / 1 var(--sans);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.lede {
+  margin: -12px 0 0;
+  max-width: 36ch;
+  color: var(--dim);
+  font: 300 18px/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0 32px;
+  margin: 0;
+}
+
+.steps dt,
+.steps dd {
+  margin: 0;
+  padding: 9px 0;
+  background: repeating-linear-gradient(to right, transparent 0 7px, var(--faint) 7px 10px) bottom /
+    100% 1px no-repeat;
+}
+
+.steps dd {
+  color: var(--dim);
+}
+
+#start {
+  color: var(--white);
+}
+
+#start::before {
+  content: '→ ';
+}
+
+#start:disabled {
+  color: var(--dim);
+  cursor: progress;
+}
+
+#status {
+  margin: -16px 0 0;
+  max-width: 52ch;
+  min-height: 1.4em;
+  color: var(--dim);
+}
+
+.author {
+  margin: 0;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  text-transform: lowercase;
+}
+
+.privacy {
+  position: fixed;
+  right: var(--right);
+  bottom: var(--bottom);
+  margin: 0;
+  color: var(--faint);
+}
+
+/* ---- HUD ---- */
+
+#hud > * {
+  position: fixed;
+  text-shadow: var(--shadow);
+}
+
+.hud-mark {
+  top: var(--top);
+  left: var(--left);
+}
+
+.hud-top {
+  top: var(--top);
+  left: 50%;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-top.recording {
+  color: var(--rec);
+}
+
+#toolbar {
+  top: var(--top);
+  right: var(--right);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-side {
+  top: 50%;
+  left: var(--left);
+  transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-bottom-left {
+  bottom: var(--bottom);
+  left: var(--left);
+  white-space: pre;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-bottom {
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 2 * 200px);
+  text-align: center;
+}
+
+.hud-bottom-right {
+  right: var(--right);
+  bottom: var(--bottom);
+  white-space: pre;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#swatch {
+  vertical-align: top;
+}
+
+/* capture countdown: the one big thing on screen, readable from across the room */
+.hud-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font: 300 clamp(96px, 22vw, 240px) / 1 var(--sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+#toolbar button[aria-disabled='true'] {
+  color: var(--faint);
+  cursor: default;
+}
+
+/* ---- tune ---- */
+
+/* the one exception to "no panels": Tune is used over the white mask, where
+   bare text can't be read */
+#tune {
+  top: calc(var(--top) + 32px);
+  right: var(--right);
+  display: grid;
+  gap: 14px;
+  width: 284px;
+  padding: 12px;
+  margin-right: -12px;
+  background: rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+#tune label {
+  display: grid;
+  gap: 6px;
+}
+
+#sliders {
+  display: grid;
+  gap: 14px;
+}
+
+#tune label span {
+  display: flex;
+  justify-content: space-between;
+}
+
+#tune output {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* slider: a 1 px string with a small bead */
+#tune input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+#tune input[type='range']::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--dim);
+}
+
+#tune input[type='range']::-moz-range-track {
+  height: 1px;
+  background: var(--dim);
+}
+
+#tune input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 8px rgb(0 0 0 / 0.6);
+}
+
+#tune input[type='range']::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+#reset-key {
+  justify-self: end;
+}
+
+/* ---- recording ready ---- */
+
+#ready {
+  bottom: calc(var(--bottom) + 32px);
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+#ready-text {
+  margin-right: 8px;
+}
+
+#save {
+  color: var(--white);
+}
+
+/* ---- phones ---- */
+
+@media (max-width: 640px) {
+  :root {
+    --edge: 16px;
+  }
+
+  #intro {
+    padding-left: var(--left);
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .steps dt {
+    padding-bottom: 0;
+    background: none;
+  }
+
+  .steps dd {
+    padding-top: 2px;
+  }
+
+  .privacy {
+    position: static;
+  }
+
+  /* controls move to the bottom, where thumbs are; big hit areas */
+  #toolbar {
+    top: auto;
+    right: 0;
+    bottom: var(--bottom);
+    left: 0;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  #toolbar button {
+    padding: 12px 6px;
+  }
+
+  #toolbar [data-action='fullscreen'],
+  #toolbar [data-action='fullscreen'] + .sep {
+    display: none;
+  }
+
+  .hud-bottom {
+    bottom: calc(var(--bottom) + 48px);
+    max-width: calc(100vw - 2 * var(--edge));
+  }
+
+  /* small screen: drop the decorative readouts, count goes top right */
+  .hud-side,
+  .hud-bottom-left {
+    display: none;
+  }
+
+  .hud-bottom-right {
+    top: var(--top);
+    bottom: auto;
+  }
+
+  #tune {
+    top: auto;
+    right: var(--right);
+    bottom: calc(var(--bottom) + 96px);
+    left: var(--left);
+    width: auto;
+  }
+
+  #ready {
+    bottom: calc(var(--bottom) + 104px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link,
+  #toolbar button {
+    transition: none;
+  }
+}
